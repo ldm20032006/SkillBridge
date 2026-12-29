@@ -1,56 +1,82 @@
-import { Route, Routes } from "react-router-dom";
+import { useEffect } from "react";
+import { Route, Routes, useNavigate } from "react-router-dom";
+import { AdminPage } from "./features/admin/AdminPage";
+import { AuthPage } from "./features/auth/AuthPage";
+import { BookingPage } from "./features/booking/BookingPage";
+import { ChatPage } from "./features/chat/ChatPage";
+import { DashboardPage } from "./features/dashboard/DashboardPage";
+import { ExchangesPage } from "./features/exchange/ExchangesPage";
+import { InvitationsPage } from "./features/exchange/InvitationsPage";
+import { LandingPage } from "./features/landing/LandingPage";
+import { MatchingPage } from "./features/matching/MatchingPage";
+import { MentorsPage } from "./features/mentors/MentorsPage";
+import { NotificationsPage } from "./features/notifications/NotificationsPage";
+import { ProfilePage } from "./features/profile/ProfilePage";
+import { ReviewsPage } from "./features/review/ReviewsPage";
 
-const MVP_MODULES = [
-  { key: "auth", label: "Landing & Authentication", path: "/auth" },
-  { key: "dashboard", label: "Dashboard", path: "/" },
-  { key: "profile", label: "Profile & Skills", path: "/profile" },
-  { key: "mentors", label: "Mentor Marketplace", path: "/mentors" },
-  { key: "matching", label: "Matching", path: "/matching" },
-  { key: "exchange", label: "Invitation & Skill Exchange", path: "/exchanges" },
-  { key: "booking", label: "Booking", path: "/bookings" },
-  { key: "chat", label: "Chat", path: "/chat" },
-  { key: "notifications", label: "Notification Center", path: "/notifications" },
-  { key: "review", label: "Review", path: "/reviews" },
-  { key: "admin", label: "Admin & Dispute", path: "/admin" },
-];
+const HASH_ROUTE_MAP: Record<string, string> = {
+  "#home": "/",
+  "#landing": "/",
+  "#auth": "/auth",
+  "#login": "/auth",
+  "#register": "/auth",
+  "#dashboard": "/dashboard",
+  "#profile": "/profile",
+  "#skills": "/profile",
+  "#mentors": "/mentors",
+  "#marketplace": "/mentors",
+  "#matching": "/matching",
+  "#invitations": "/invitations",
+  "#exchanges": "/exchanges",
+  "#bookings": "/bookings",
+  "#chat": "/chat",
+  "#notifications": "/notifications",
+  "#reviews": "/reviews",
+  "#admin": "/admin",
+};
 
-function HomePage() {
+function AppRoutes() {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const handleLinkClick = (event: MouseEvent) => {
+      const target = (event.target as HTMLElement | null)?.closest("a");
+      if (!target) return;
+      const href = target.getAttribute("href");
+      if (!href) return;
+
+      const mapped = HASH_ROUTE_MAP[href.toLowerCase()];
+      if (mapped) {
+        event.preventDefault();
+        navigate(mapped);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    };
+
+    document.addEventListener("click", handleLinkClick);
+    return () => document.removeEventListener("click", handleLinkClick);
+  }, [navigate]);
+
   return (
-    <main className="mx-auto max-w-5xl px-6 py-12">
-      <header className="mb-10">
-        <span className="inline-block rounded-full bg-indigo-100 px-3 py-1 text-xs font-semibold text-indigo-700">
-          MVP 1.0 Skeleton
-        </span>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900">
-          SkillBridge – AI-Powered Skill Exchange Platform
-        </h1>
-        <p className="mt-2 text-slate-600">
-          Learn. Teach. Exchange. Grow. Khung dự án Frontend đã sẵn sàng theo đặc tả SRS-SKILLBRIDGE-001.
-        </p>
-      </header>
-
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {MVP_MODULES.map((mod) => (
-          <div
-            key={mod.key}
-            className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
-          >
-            <h2 className="font-semibold text-slate-800">{mod.label}</h2>
-            <p className="mt-1 text-xs text-slate-500">
-              Feature folder: <code>src/features/{mod.key}</code>
-            </p>
-          </div>
-        ))}
-      </section>
-    </main>
+    <Routes>
+      <Route path="/" element={<LandingPage />} />
+      <Route path="/auth" element={<AuthPage />} />
+      <Route path="/dashboard" element={<DashboardPage />} />
+      <Route path="/profile" element={<ProfilePage />} />
+      <Route path="/mentors" element={<MentorsPage />} />
+      <Route path="/matching" element={<MatchingPage />} />
+      <Route path="/invitations" element={<InvitationsPage />} />
+      <Route path="/exchanges" element={<ExchangesPage />} />
+      <Route path="/bookings" element={<BookingPage />} />
+      <Route path="/chat" element={<ChatPage />} />
+      <Route path="/notifications" element={<NotificationsPage />} />
+      <Route path="/reviews" element={<ReviewsPage />} />
+      <Route path="/admin" element={<AdminPage />} />
+      <Route path="*" element={<LandingPage />} />
+    </Routes>
   );
 }
 
 export default function App() {
-  return (
-    <Routes>
-      <Route path="/" element={<HomePage />} />
-      <Route path="*" element={<HomePage />} />
-    </Routes>
-  );
+  return <AppRoutes />;
 }
