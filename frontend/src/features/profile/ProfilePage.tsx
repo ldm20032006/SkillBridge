@@ -1,4 +1,26 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { authApi } from "@/features/auth/authApi";
+import { useCurrentUser } from "@/features/auth/useCurrentUser";
+import { ConfirmModal } from "@/shared/ui/ConfirmModal";
+
 export function ProfilePage() {
+  const navigate = useNavigate();
+  const { session, displayName, subtitle, initials } = useCurrentUser();
+  const [confirmLogout, setConfirmLogout] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  const handleConfirmLogout = async () => {
+    setLoggingOut(true);
+    try {
+      await authApi.logout();
+      navigate("/auth");
+    } finally {
+      setLoggingOut(false);
+      setConfirmLogout(false);
+    }
+  };
+
   return (
     <>
 <div className="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
@@ -52,12 +74,23 @@ export function ProfilePage() {
       </div>
       <div className="pt-gutter-md border-t border-light-outline-variant flex items-center gap-gutter-sm">
         <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-variant text-light-on-surface-variant border border-light-outline-variant shrink-0">
-          <span className="font-label text-label-md" data-design-text-token="label-md">LA</span>
+          <span className="font-label text-label-md" data-design-text-token="label-md">{initials}</span>
         </div>
         <div className="min-w-0 flex-1">
-          <p className="font-title text-title-md text-light-on-surface truncate">Lê Lan Anh</p>
-          <p className="font-body text-body-sm text-light-on-surface-variant truncate">UI/UX &amp; Frontend</p>
+          <p className="font-title text-title-md text-light-on-surface truncate">{displayName}</p>
+          <p className="font-body text-body-sm text-light-on-surface-variant truncate">{subtitle}</p>
         </div>
+        {session && (
+          <button
+            type="button"
+            onClick={() => setConfirmLogout(true)}
+            title="Đăng xuất"
+            className="text-light-on-surface-variant hover:text-light-primary p-1.5 rounded-md transition-colors"
+          >
+            <span className="material-symbols-outlined text-[20px]">logout</span>
+          </button>
+        )}
+        
       </div>
     </aside>
 
@@ -96,13 +129,13 @@ export function ProfilePage() {
             <div className="flex items-center gap-gutter-md">
               
               <button type="button" data-component-id="avatar-editable" data-component-type="avatar" data-component-variant="editable" aria-label="Cập nhật ảnh đại diện" className="relative inline-flex items-center justify-center w-16 h-16 rounded-full bg-light-surface-variant text-light-on-surface-variant border border-light-outline-variant hover:border-light-primary shrink-0">
-                <span className="font-label text-label-lg" data-design-text-token="label-lg">LA</span>
+                <span className="font-label text-label-lg" data-design-text-token="label-lg">{initials}</span>
                 <span className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-light-surface-container-lowest border border-light-outline-variant flex items-center justify-center text-light-on-surface" aria-hidden="true">
                   <span className="material-symbols-outlined text-[14px]">edit</span>
                 </span>
               </button>
               <div>
-                <h2 className="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Lê Lan Anh</h2>
+                <h2 className="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">{displayName}</h2>
                 <p className="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Cập nhật lần cuối: 28/12/2026</p>
               </div>
             </div>
@@ -116,7 +149,7 @@ export function ProfilePage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
             <div className="flex flex-col gap-1.5">
               <label htmlFor="display-name" className="font-label text-label-md text-light-on-surface">Tên hiển thị</label>
-              <input id="display-name" type="text" value="Lê Lan Anh" className="rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-body text-body-md text-light-on-surface" />
+              <input id="display-name" type="text" defaultValue={displayName} className="rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-body text-body-md text-light-on-surface" />
             </div>
             <div className="flex flex-col gap-1.5">
               <label htmlFor="teaching-mode" className="font-label text-label-md text-light-on-surface">Hình thức hướng dẫn Mentor</label>
@@ -209,6 +242,16 @@ export function ProfilePage() {
       </div>
     </main>
   </div>
+    <ConfirmModal
+        open={confirmLogout}
+        title="Xác nhận đăng xuất"
+        description="Bạn có chắc chắn muốn đăng xuất khỏi phiên làm việc hiện tại không?"
+        confirmLabel="Đăng xuất"
+        danger
+        loading={loggingOut}
+        onConfirm={handleConfirmLogout}
+        onCancel={() => setConfirmLogout(false)}
+      />
     </>
   );
 }

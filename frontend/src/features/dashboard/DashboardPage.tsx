@@ -1,4 +1,30 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { authApi } from "@/features/auth/authApi";
+import { loadAuthSession } from "@/features/auth/authStorage";
+import { ConfirmModal } from "@/shared/ui/ConfirmModal";
+
 export function DashboardPage() {
+  const navigate = useNavigate();
+  const session = loadAuthSession();
+  const displayName = session?.user.displayName ?? "Khách";
+  const subtitle = session?.user.username
+    ? `@${session.user.username}`
+    : session?.user.email ?? "Chưa đăng nhập";
+  const [confirmLogout, setConfirmLogout] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  const handleLogout = async () => {
+    setLoggingOut(true);
+    try {
+      await authApi.logout();
+      navigate("/auth");
+    } finally {
+      setLoggingOut(false);
+      setConfirmLogout(false);
+    }
+  };
+
   return (
     <>
 <div className="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
@@ -56,11 +82,21 @@ export function DashboardPage() {
 
       
       <div className="pt-gutter-md border-t border-light-outline-variant flex items-center gap-gutter-sm">
-        <img src="/stitch-assets/dashboard/image_1.png" alt="Lê Lan Anh" className="w-10 h-10 rounded-full object-cover border border-light-outline-variant shrink-0" />
+        <img src="/stitch-assets/dashboard/image_1.png" alt={displayName} className="w-10 h-10 rounded-full object-cover border border-light-outline-variant shrink-0" />
         <div className="min-w-0 flex-1">
-          <p className="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Lê Lan Anh</p>
-          <p className="font-body text-body-sm text-light-on-surface-variant truncate" data-design-text-token="body-sm">UI/UX &amp; Frontend</p>
+          <p className="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">{displayName}</p>
+          <p className="font-body text-body-sm text-light-on-surface-variant truncate" data-design-text-token="body-sm">{subtitle}</p>
         </div>
+        {session && (
+          <button
+            type="button"
+            onClick={() => setConfirmLogout(true)}
+            title="Đăng xuất"
+            className="text-light-on-surface-variant hover:text-light-primary p-1.5 rounded-md transition-colors"
+          >
+            <span className="material-symbols-outlined text-[20px]">logout</span>
+          </button>
+        )}
       </div>
     </aside>
 
@@ -97,7 +133,7 @@ export function DashboardPage() {
         <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md pb-gutter-lg border-b border-light-outline-variant">
           <div className="flex flex-col gap-gutter-xs">
             <h1 className="font-display text-display-lg-mobile lg:text-display-lg text-light-on-surface text-balance" data-design-text-token="display-lg">
-              Xin chào, Lan Anh
+              Xin chào, {displayName}
             </h1>
             <p className="font-body text-body-lg text-light-on-surface-variant text-pretty max-w-prose" data-design-text-token="body-lg">
               Bạn có 1 lịch hẹn sắp diễn ra hôm nay và 2 đề xuất trao đổi kỹ năng mới phù hợp.
@@ -393,6 +429,16 @@ export function DashboardPage() {
       </div>
     </main>
   </div>
+    <ConfirmModal
+      open={confirmLogout}
+      title="Xác nhận đăng xuất"
+      description="Bạn có chắc chắn muốn đăng xuất khỏi phiên làm việc hiện tại không?"
+      confirmLabel="Đăng xuất"
+      danger
+      loading={loggingOut}
+      onConfirm={handleLogout}
+      onCancel={() => setConfirmLogout(false)}
+    />
     </>
   );
 }

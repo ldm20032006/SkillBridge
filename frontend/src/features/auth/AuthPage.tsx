@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
+import { ConfirmModal } from "@/shared/ui/ConfirmModal";
 import { authApi } from "./authApi";
 import { loadAuthSession } from "./authStorage";
 
@@ -21,6 +22,8 @@ export function AuthPage() {
   const [regPassword, setRegPassword] = useState("");
 
   const [resetEmail, setResetEmail] = useState("");
+  const [confirmLoginOpen, setConfirmLoginOpen] = useState(false);
+  const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false);
   const currentSession = loadAuthSession();
 
   const switchMode = (next: AuthMode) => {
@@ -29,18 +32,25 @@ export function AuthPage() {
     setNotice(null);
   };
 
-  const handleLogin = async (e: FormEvent) => {
+  const handleLoginSubmit = (e: FormEvent) => {
     e.preventDefault();
     setError(null);
     setNotice(null);
+    setConfirmLoginOpen(true);
+  };
+
+  const executeLogin = async () => {
     setLoading(true);
+    setError(null);
     try {
       await authApi.login({
         identifier: loginIdentifier.trim(),
         password: loginPassword,
       });
+      setConfirmLoginOpen(false);
       navigate("/dashboard");
     } catch (err) {
+      setConfirmLoginOpen(false);
       setError(err instanceof Error ? err.message : "Đăng nhập thất bại.");
     } finally {
       setLoading(false);
@@ -77,13 +87,14 @@ export function AuthPage() {
     );
   };
 
-  const handleLogout = async () => {
+  const executeLogout = async () => {
     setLoading(true);
     try {
       await authApi.logout();
       setNotice("Đã đăng xuất khỏi phiên làm việc hiện tại.");
     } finally {
       setLoading(false);
+      setConfirmLogoutOpen(false);
     }
   };
 
@@ -118,7 +129,7 @@ export function AuthPage() {
               <button
                 type="button"
                 disabled={loading}
-                onClick={handleLogout}
+                onClick={() => setConfirmLogoutOpen(true)}
                 className="font-label text-label-md text-light-primary hover:underline shrink-0"
               >
                 Đăng xuất
@@ -176,7 +187,7 @@ export function AuthPage() {
           )}
 
           {mode === "login" && (
-            <form onSubmit={handleLogin} className="flex flex-col gap-gutter-md">
+            <form onSubmit={handleLoginSubmit} className="flex flex-col gap-gutter-md">
               <div className="flex flex-col gap-1">
                 <h1 className="font-display text-headline-lg text-light-on-surface">
                   Chào mừng trở lại
@@ -199,7 +210,7 @@ export function AuthPage() {
                   required
                   value={loginIdentifier}
                   onChange={(e) => setLoginIdentifier(e.target.value)}
-                  placeholder="lananh@skillbridge.vn"
+                  placeholder="ten.ban@email.com"
                   autoComplete="username"
                   className="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
                 />
@@ -268,7 +279,7 @@ export function AuthPage() {
                   type="text"
                   value={regDisplayName}
                   onChange={(e) => setRegDisplayName(e.target.value)}
-                  placeholder="Nguyễn Lan Anh"
+                  placeholder="Nhập họ tên của bạn"
                   className="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
                 />
               </div>
@@ -285,7 +296,7 @@ export function AuthPage() {
                   type="text"
                   value={regUsername}
                   onChange={(e) => setRegUsername(e.target.value)}
-                  placeholder="lananh.dev"
+                  placeholder="ten.dang.nhap"
                   autoComplete="username"
                   className="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
                 />
@@ -363,7 +374,7 @@ export function AuthPage() {
                   required
                   value={resetEmail}
                   onChange={(e) => setResetEmail(e.target.value)}
-                  placeholder="lananh@skillbridge.vn"
+                  placeholder="ten.ban@email.com"
                   className="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
                 />
               </div>
@@ -390,6 +401,27 @@ export function AuthPage() {
           Phiên làm việc được bảo vệ theo tiêu chuẩn xác thực SkillBridge.
         </p>
       </footer>
+
+      <ConfirmModal
+        open={confirmLoginOpen}
+        title="Xác nhận đăng nhập"
+        description={`Bạn muốn đăng nhập vào SkillBridge với tài khoản "${loginIdentifier.trim()}"?`}
+        confirmLabel="Đăng nhập"
+        loading={loading}
+        onConfirm={executeLogin}
+        onCancel={() => setConfirmLoginOpen(false)}
+      />
+
+      <ConfirmModal
+        open={confirmLogoutOpen}
+        title="Xác nhận đăng xuất"
+        description="Bạn có chắc chắn muốn đăng xuất khỏi phiên làm việc hiện tại không?"
+        confirmLabel="Đăng xuất"
+        danger
+        loading={loading}
+        onConfirm={executeLogout}
+        onCancel={() => setConfirmLogoutOpen(false)}
+      />
     </div>
   );
 }

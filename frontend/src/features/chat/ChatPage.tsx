@@ -1,4 +1,26 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { authApi } from "@/features/auth/authApi";
+import { useCurrentUser } from "@/features/auth/useCurrentUser";
+import { ConfirmModal } from "@/shared/ui/ConfirmModal";
+
 export function ChatPage() {
+  const navigate = useNavigate();
+  const { session, displayName, subtitle } = useCurrentUser();
+  const [confirmLogout, setConfirmLogout] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  const handleConfirmLogout = async () => {
+    setLoggingOut(true);
+    try {
+      await authApi.logout();
+      navigate("/auth");
+    } finally {
+      setLoggingOut(false);
+      setConfirmLogout(false);
+    }
+  };
+
   return (
     <>
 <div className="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
@@ -54,9 +76,20 @@ export function ChatPage() {
           <span className="font-label text-label-md">LA</span>
         </div>
         <div className="min-w-0 flex-1">
-          <p className="font-title text-title-md text-light-on-surface truncate">Lê Lan Anh</p>
-          <p className="font-body text-body-sm text-light-on-surface-variant truncate">UI/UX &amp; Frontend</p>
+          <p className="font-title text-title-md text-light-on-surface truncate">{displayName}</p>
+          <p className="font-body text-body-sm text-light-on-surface-variant truncate">{subtitle}</p>
         </div>
+        {session && (
+          <button
+            type="button"
+            onClick={() => setConfirmLogout(true)}
+            title="Đăng xuất"
+            className="text-light-on-surface-variant hover:text-light-primary p-1.5 rounded-md transition-colors"
+          >
+            <span className="material-symbols-outlined text-[20px]">logout</span>
+          </button>
+        )}
+        
       </div>
     </aside>
 
@@ -123,7 +156,7 @@ export function ChatPage() {
             
             <div className="flex flex-col items-start gap-1 max-w-lg">
               <div className="bg-light-surface-container-low border border-light-surface-variant rounded-md px-4 py-2.5">
-                <p className="font-body text-body-md text-light-on-surface">Chào Lan Anh, tối nay 19:30 mình học phần Custom Hooks &amp; Context nhé. Mình gửi trước tài liệu mẫu.</p>
+                <p className="font-body text-body-md text-light-on-surface">Chào {displayName}, tối nay 19:30 mình học phần Custom Hooks &amp; Context nhé. Mình gửi trước tài liệu mẫu.</p>
               </div>
               <span className="font-mono text-label-sm text-light-on-surface-variant">19:10</span>
             </div>
@@ -169,6 +202,16 @@ export function ChatPage() {
       </div>
     </main>
   </div>
+    <ConfirmModal
+        open={confirmLogout}
+        title="Xác nhận đăng xuất"
+        description="Bạn có chắc chắn muốn đăng xuất khỏi phiên làm việc hiện tại không?"
+        confirmLabel="Đăng xuất"
+        danger
+        loading={loggingOut}
+        onConfirm={handleConfirmLogout}
+        onCancel={() => setConfirmLogout(false)}
+      />
     </>
   );
 }
