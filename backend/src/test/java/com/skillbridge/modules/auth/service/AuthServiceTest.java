@@ -92,7 +92,7 @@ class AuthServiceTest {
         assertEquals("new@skillbridge.vn", response.user().email());
         assertEquals("New User", response.user().displayName());
         assertEquals(List.of("USER"), response.user().roles());
-        verify(userAccountRepository).save(any(UserAccount.class));
+        verify(userAccountRepository).saveAndFlush(any(UserAccount.class));
         verify(refreshTokenRepository).save(any(RefreshToken.class));
     }
 

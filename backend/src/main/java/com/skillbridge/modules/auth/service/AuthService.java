@@ -85,7 +85,7 @@ public class AuthService {
                 initialStatus,
                 !authProperties.requireEmailVerification()
         );
-        userAccountRepository.save(account);
+        userAccountRepository.saveAndFlush(account);
 
         String displayName = resolveDisplayName(request.displayName(), username, email);
         jdbcTemplate.update(
