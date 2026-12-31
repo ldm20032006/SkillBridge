@@ -48,7 +48,9 @@ export function AuthPage() {
         password: loginPassword,
       });
       setConfirmLoginOpen(false);
-      navigate("/dashboard");
+      navigate("/dashboard", {
+        state: { authMessage: "Đăng nhập thành công!" },
+      });
     } catch (err) {
       setConfirmLoginOpen(false);
       setError(err instanceof Error ? err.message : "Đăng nhập thất bại.");
@@ -69,7 +71,9 @@ export function AuthPage() {
         username: regUsername.trim() || undefined,
         displayName: regDisplayName.trim() || undefined,
       });
-      navigate("/dashboard");
+      navigate("/dashboard", {
+        state: { authMessage: "Đăng ký tài khoản thành công!" },
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Đăng ký thất bại.");
     } finally {

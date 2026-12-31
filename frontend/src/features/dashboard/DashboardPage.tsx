@@ -1,11 +1,12 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { authApi } from "@/features/auth/authApi";
 import { loadAuthSession } from "@/features/auth/authStorage";
 import { ConfirmModal } from "@/shared/ui/ConfirmModal";
 
 export function DashboardPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const session = loadAuthSession();
   const displayName = session?.user.displayName ?? "Khách";
   const subtitle = session?.user.username
@@ -13,6 +14,15 @@ export function DashboardPage() {
     : session?.user.email ?? "Chưa đăng nhập";
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const initialMessage =
+    (location.state as { authMessage?: string } | null)?.authMessage ?? null;
+  const [toast, setToast] = useState<string | null>(initialMessage);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = window.setTimeout(() => setToast(null), 4000);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
 
   const handleLogout = async () => {
     setLoggingOut(true);
@@ -429,6 +439,27 @@ export function DashboardPage() {
       </div>
     </main>
   </div>
+    {toast && (
+      <div
+        role="status"
+        className="fixed top-4 right-4 z-50 flex items-center gap-3 rounded-md border border-light-primary bg-light-surface-container-lowest px-4 py-3 shadow-lg"
+      >
+        <span className="material-symbols-outlined text-[20px] text-light-primary">
+          check_circle
+        </span>
+        <span className="font-label text-label-md text-light-on-surface">
+          {toast}
+        </span>
+        <button
+          type="button"
+          onClick={() => setToast(null)}
+          aria-label="Đóng thông báo"
+          className="text-light-on-surface-variant hover:text-light-on-surface"
+        >
+          <span className="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+    )}
     <ConfirmModal
       open={confirmLogout}
       title="Xác nhận đăng xuất"
