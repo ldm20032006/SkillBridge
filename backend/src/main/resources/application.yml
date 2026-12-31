@@ -20,6 +20,11 @@ spring:
     locations: classpath:db/migration
 
 skillbridge:
+  auth:
+    jwt-secret: ${JWT_SECRET:skillbridge-dev-secret-change-this-in-production-at-least-32-bytes}
+    access-token-ttl-seconds: ${JWT_ACCESS_TTL_SECONDS:900}
+    refresh-token-ttl-seconds: ${JWT_REFRESH_TTL_SECONDS:604800}
+    require-email-verification: ${REQUIRE_EMAIL_VERIFICATION:false}
   ai:
     enabled: ${AI_PROVIDER_ENABLED:false}
   push:
